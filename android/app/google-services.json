@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "904421247447",
+    "project_id": "ysrafu-bus-tracking",
+    "storage_bucket": "ysrafu-bus-tracking.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:904421247447:android:9117cfa0bceebd28eaa392",
+        "android_client_info": {
+          "package_name": "com.example.bus_tracking1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC6WLeTjrNHhwk5dFl0k3h-3TnjeL2Mwuc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

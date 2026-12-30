@@ -1,7 +1,17 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'auth.dart';
+import 'firebase_options.dart';
+import 'splash.dart';
 
-void main() => runApp(const BusApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(const BusApp());
+}
 
 class BusApp extends StatelessWidget {
   const BusApp({super.key});
@@ -10,79 +20,14 @@ class BusApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'College Bus Tracker',
-      theme: ThemeData(colorSchemeSeed: Colors.indigo),
-      home: const LoginScreen(),
-    );
-  }
-}
-void open(BuildContext context, Widget screen) {
-  Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
-}
-
-// Screen 1: choose who is using the app
-class RoleScreen extends StatelessWidget {
-  const RoleScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('College Bus Tracker')),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.directions_bus, size: 96),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: () => open(context, const StudentScreen()),
-              child: const Text('Student / Faculty'),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () => open(context, const DriverScreen()),
-              child: const Text('Driver'),
-            ),
-          ],
-        ),
-      ),
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+          colorSchemeSeed: blue, scaffoldBackgroundColor: pageColor),
+      home: const SplashScreen(),
     );
   }
 }
 
-// Screen 2: map area and stop list (dummy data for now)
-class StudentScreen extends StatelessWidget {
-  const StudentScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Track Bus')),
-      body: Column(
-        children: [
-          Container(
-            height: 220,
-            width: double.infinity,
-            color: Colors.grey.shade300,
-            alignment: Alignment.center,
-            child: const Text('Live map comes here'),
-          ),
-          Expanded(
-            child: ListView.builder(
-              itemCount: 20,
-              itemBuilder: (context, i) => ListTile(
-                leading: CircleAvatar(child: Text('${i + 1}')),
-                title: Text('Stop ${i + 1}'),
-                subtitle: const Text('Time: --:--'),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// Screen 3: driver starts and ends the trip
 class DriverScreen extends StatefulWidget {
   const DriverScreen({super.key});
 
@@ -93,20 +38,27 @@ class DriverScreen extends StatefulWidget {
 class _DriverScreenState extends State<DriverScreen> {
   bool onTrip = false;
 
+  Future<void> logOut() async {
+    await FirebaseAuth.instance.signOut();
+    if (!mounted) return;
+    Navigator.pushReplacement(context,
+        MaterialPageRoute(builder: (_) => const LoginScreen()));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Driver')),
+      appBar: AppBar(title: const Text('Driver'), actions: [
+        IconButton(onPressed: logOut, icon: const Icon(Icons.logout)),
+      ]),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(onTrip ? 'Trip is running' : 'Trip not started'),
             const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => setState(() => onTrip = !onTrip),
-              child: Text(onTrip ? 'End trip' : 'Start trip'),
-            ),
+            mainButton(onTrip ? 'End trip' : 'Start trip',
+                () => setState(() => onTrip = !onTrip)),
           ],
         ),
       ),

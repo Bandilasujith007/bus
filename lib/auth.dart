@@ -1,5 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'main.dart';
+import 'student.dart';
 
 const blue = Color(0xFF1565C0);
 const pageColor = Color(0xFFF5F7FB);
@@ -94,12 +97,26 @@ Widget mainButton(String text, VoidCallback onPressed) {
   );
 }
 
-void goHome(BuildContext context) {
+// Opens the page that matches the role saved in Firestore
+Future<void> goHome(BuildContext context) async {
+  final uid = FirebaseAuth.instance.currentUser!.uid;
+  final doc =
+      await FirebaseFirestore.instance.collection('users').doc(uid).get();
+  if (!context.mounted) return;
+  final isDriver = doc.data()?['role'] == 'driver';
   Navigator.pushAndRemoveUntil(
     context,
-    MaterialPageRoute(builder: (_) => const RoleScreen()),
+    MaterialPageRoute(
+      builder: (_) =>
+          isDriver ? const DriverScreen() : const StudentHome(),
+    ),
     (route) => false,
   );
+}
+
+void showError(BuildContext context, String message) {
+  ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(message)));
 }
 
 class LoginScreen extends StatefulWidget {
@@ -111,6 +128,39 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final form = GlobalKey<FormState>();
+  final email = TextEditingController();
+  final password = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    resume(); // stay signed in
+  }
+
+  Future<void> resume() async {
+    final user = await FirebaseAuth.instance.authStateChanges().first;
+    if (user != null && mounted) await goHome(context);
+  }
+
+  @override
+  void dispose() {
+    email.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
+  Future<void> login() async {
+    if (!form.currentState!.validate()) return;
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email.text.trim(),
+        password: password.text,
+      );
+      if (mounted) await goHome(context);
+    } on FirebaseException catch (e) {
+      if (mounted) showError(context, e.message ?? 'Login failed');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -120,11 +170,10 @@ class _LoginScreenState extends State<LoginScreen> {
         title: 'Welcome back',
         subtitle: 'Log in to track your college bus',
         children: [
-          field('Email', Icons.mail_outline),
-          field('Password', Icons.lock_outline, hidden: true),
-          mainButton('Log in', () {
-            if (form.currentState!.validate()) goHome(context);
-          }),
+          field('Email', Icons.mail_outline, controller: email),
+          field('Password', Icons.lock_outline,
+              hidden: true, controller: password),
+          mainButton('Log in', login),
           TextButton(
             onPressed: () => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => const SignupScreen())),
@@ -145,12 +194,52 @@ class SignupScreen extends StatefulWidget {
 
 class _SignupScreenState extends State<SignupScreen> {
   final form = GlobalKey<FormState>();
+  final name = TextEditingController();
+  final collegeId = TextEditingController();
+  final course = TextEditingController();
+  final phone = TextEditingController();
+  final email = TextEditingController();
   final password = TextEditingController();
 
   @override
   void dispose() {
+    name.dispose();
+    collegeId.dispose();
+    course.dispose();
+    phone.dispose();
+    email.dispose();
     password.dispose();
     super.dispose();
+  }
+
+  Future<void> signUp() async {
+    if (!form.currentState!.validate()) return;
+    try {
+      final result =
+          await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: email.text.trim(),
+        password: password.text,
+      );
+      final user = result.user!;
+      try {
+        // The password is never saved here; Firebase Auth handles it
+        await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+          'name': name.text.trim(),
+          'collegeId': collegeId.text.trim(),
+          'course': course.text.trim(),
+          'email': email.text.trim(),
+          'phone': phone.text.trim(),
+          'role': 'student',
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      } on FirebaseException {
+        await user.delete(); // lets the person try signing up again
+        rethrow;
+      }
+      if (mounted) await goHome(context);
+    } on FirebaseException catch (e) {
+      if (mounted) showError(context, '${e.code}: ${e.message}');
+    }
   }
 
   @override
@@ -161,10 +250,12 @@ class _SignupScreenState extends State<SignupScreen> {
         title: 'Create account',
         subtitle: 'For students and faculty',
         children: [
-          field('Full name', Icons.person_outline),
-          field('Student / Faculty ID', Icons.badge_outlined),
-          field('Email', Icons.mail_outline),
-          field('Phone', Icons.phone_outlined),
+          field('Full name', Icons.person_outline, controller: name),
+          field('Student / Faculty ID', Icons.badge_outlined,
+              controller: collegeId),
+          field('Course / Branch', Icons.school_outlined, controller: course),
+          field('Email', Icons.mail_outline, controller: email),
+          field('Phone', Icons.phone_outlined, controller: phone),
           field('Password', Icons.lock_outline,
               hidden: true,
               controller: password,
@@ -174,9 +265,7 @@ class _SignupScreenState extends State<SignupScreen> {
               hidden: true,
               check: (v) =>
                   v != password.text ? 'Passwords do not match' : null),
-          mainButton('Sign up', () {
-            if (form.currentState!.validate()) goHome(context);
-          }),
+          mainButton('Sign up', signUp),
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Already have an account? Log in'),
