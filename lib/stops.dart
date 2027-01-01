@@ -35,7 +35,7 @@ class Stop {
 // Stop(8, 20, 'Yerramukkapalli Circle', LatLng(latitude, longitude)),
 
 const stops = <Stop>[
-  Stop(8, 20, 'Yerramukkapalli Circle'),
+  Stop(8, 20, 'Yerramukkapalli Circle', LatLng(14.4700, 78.8200)),
   Stop(8, 35, 'Old Bypass Circle'),
   Stop(8, 37, 'Chinna Chowk Police Station'),
   Stop(8, 39, 'Apsara Hall'),

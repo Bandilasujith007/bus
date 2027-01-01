@@ -1,4 +1,3 @@
-
 import 'dart:ui' show FontFeature;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
+import 'live.dart';
 import 'stops.dart';
 
 // ============================================================
@@ -1053,41 +1053,11 @@ class LiveTracking extends StatelessWidget {
         children: [
           Expanded(
             flex: 5,
-            child: points.isEmpty
-                ? const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.map_outlined,
-                            size: 50,
-                            color: _secondaryText,
-                          ),
-                          SizedBox(height: 12),
-                          Text(
-                            'Route coordinates not available',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                          ),
-                          SizedBox(height: 6),
-                          Text(
-                            'Add latitude and longitude to your stops to display the route.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: _secondaryText,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : FlutterMap(
+            child: FlutterMap(
                     options: MapOptions(
-                      initialCenter: points.first,
+                      initialCenter: points.isEmpty
+                    ? const LatLng(14.47, 78.82)
+                    : points.first,
                       initialZoom: 13,
                     ),
                     children: [
@@ -1125,12 +1095,15 @@ class LiveTracking extends StatelessWidget {
                         ],
                       ),
 
-                      const SimpleAttributionWidget(
+                      liveBusLayer(),
+
+                const SimpleAttributionWidget(
                         source: Text('OpenStreetMap contributors'),
                       ),
                     ],
                   ),
           ),
+          const ArrivalCard(),
 
           Expanded(
             flex: 4,

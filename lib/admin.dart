@@ -1,9 +1,9 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
 import 'driver.dart';
+import 'manage.dart';
 import 'stops.dart';
 
 // Admin-specific design tokens and helpers.
@@ -54,7 +54,7 @@ class _AdminHomeState extends State<AdminHome> {
         index: tab,
         children: [
           _dashboard(),
-          _buses(),
+          const FleetScreen(),
           const PeopleList(
             key: ValueKey('driver'),
             role: 'driver',

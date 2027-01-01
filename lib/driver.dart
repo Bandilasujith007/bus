@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -6,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
+import 'live.dart';
 import 'stops.dart';
 
 // ============================================================
@@ -363,8 +363,14 @@ class _DriverScreenState extends State<DriverScreen> {
   // START TRIP
   // ==========================================================
 
-  void startTrip() {
+  Future<void> startTrip() async {
     if (isTripActive) return;
+    final error = await startSharing();
+    if (!mounted) return;
+    if (error != null) {
+      showError(context, error);
+      return;
+    }
 
     setState(() {
       startedAt = DateTime.now();
@@ -390,6 +396,7 @@ class _DriverScreenState extends State<DriverScreen> {
   // ==========================================================
 
   void endTrip() {
+    stopSharing();
     timer?.cancel();
     timer = null;
 
@@ -402,10 +409,10 @@ class _DriverScreenState extends State<DriverScreen> {
   @override
   void dispose() {
     timer?.cancel();
+    if (isTripActive) stopSharing();
     super.dispose();
   }
 
-  // ==========================================================
   // MAIN SCREEN
   // ==========================================================
 
@@ -548,7 +555,7 @@ class _DriverScreenState extends State<DriverScreen> {
               SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'GPS tracking is not connected yet. Starting a trip currently creates a local trip session only.',
+                  'Your location is shared during the trip. Keep the app open.',
                   style: TextStyle(
                     color: muted,
                     fontSize: 12,
@@ -626,8 +633,8 @@ class _DriverScreenState extends State<DriverScreen> {
               tile(
                 Icons.location_searching,
                 'GPS tracking',
-                'Not connected',
-                trailing: statusChip('Unavailable', red),
+                'Sharing location',
+                trailing: statusChip('On', green),
               ),
             ],
           ),
@@ -668,7 +675,7 @@ class _DriverScreenState extends State<DriverScreen> {
               SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'This screen does not currently transmit the bus location. Connect driver GPS and Firebase before using it for actual passenger tracking.',
+                  'Keep this screen on. End the trip when you reach campus.',
                   style: TextStyle(
                     fontSize: 12,
                     color: muted,
