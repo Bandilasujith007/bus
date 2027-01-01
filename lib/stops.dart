@@ -1,15 +1,39 @@
+
 import 'package:latlong2/latlong.dart';
 
 class Stop {
-  const Stop(this.hour, this.minute, this.name, [this.position]);
-  final int hour, minute;
+  const Stop(
+    this.hour,
+    this.minute,
+    this.name, [
+    this.position,
+  ]) : assert(hour >= 0 && hour <= 23),
+       assert(minute >= 0 && minute <= 59);
+
+  final int hour;
+  final int minute;
   final String name;
   final LatLng? position;
-  String get time => '$hour:${minute.toString().padLeft(2, '0')} AM';
+
+  // Convert 24-hour time into 12-hour AM/PM format.
+  String get time {
+    final period = hour >= 12 ? 'PM' : 'AM';
+    final displayHour = hour % 12 == 0 ? 12 : hour % 12;
+
+    return '$displayHour:${minute.toString().padLeft(2, '0')} $period';
+  }
+
+  // Time converted into minutes after midnight.
+  int get minutesSinceMidnight => hour * 60 + minute;
 }
 
-// Add each stop's location like this:
+// ============================================================
+// COLLEGE BUS ROUTE STOPS
+// ============================================================
+
+// Add verified GPS coordinates when available:
 // Stop(8, 20, 'Yerramukkapalli Circle', LatLng(latitude, longitude)),
+
 const stops = <Stop>[
   Stop(8, 20, 'Yerramukkapalli Circle'),
   Stop(8, 35, 'Old Bypass Circle'),
@@ -33,10 +57,24 @@ const stops = <Stop>[
   Stop(9, 25, 'University Campus'),
 ];
 
-// Next stop by timetable (not live location)
-Stop nextStop() {
-  final now = DateTime.now();
-  final minutes = now.hour * 60 + now.minute;
-  return stops.firstWhere((s) => s.hour * 60 + s.minute >= minutes,
-      orElse: () => stops.first);
+// ============================================================
+// NEXT SCHEDULED STOP
+// ============================================================
+
+// Returns null when all scheduled stops have passed.
+// This is timetable-based, NOT live GPS tracking.
+
+Stop? nextStop({DateTime? now}) {
+  final currentTime = now ?? DateTime.now();
+
+  final currentMinutes =
+      currentTime.hour * 60 + currentTime.minute;
+
+  for (final stop in stops) {
+    if (stop.minutesSinceMidnight >= currentMinutes) {
+      return stop;
+    }
+  }
+
+  return null;
 }
