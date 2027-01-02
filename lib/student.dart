@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
+import 'trips.dart';
 import 'live.dart';
 import 'stops.dart';
 
@@ -610,43 +611,13 @@ class _StudentHomeState extends State<StudentHome> {
 
   Widget _activity() {
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(18),
-        children: [
-          _heading(
-            'Activity',
-            subtitle: 'Updates about your college bus journey',
-          ),
-          _card(
-            const Column(
-              children: [
-                Icon(
-                  Icons.notifications_none,
-                  size: 42,
-                  color: _secondaryText,
-                ),
-                SizedBox(height: 12),
-                Text(
-                  'No notifications yet',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-                SizedBox(height: 5),
-                Text(
-                  'Bus arrival alerts and trip notifications will appear here when notification services are connected.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: _secondaryText,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      child: ListView(padding: const EdgeInsets.all(18), children: const [
+        Text('Activity',
+            style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+        Text('Recent bus trips'),
+        SizedBox(height: 16),
+        TripList(),
+      ]),
     );
   }
 

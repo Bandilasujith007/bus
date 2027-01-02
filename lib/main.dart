@@ -17,11 +17,26 @@ class BusApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: blue,
+      brightness: Brightness.dark,
+    ).copyWith(
+      secondary: const Color(0xFF22D3EE),
+      surface: const Color(0xFF151C33),
+    );
     return MaterialApp(
       title: 'College Bus Tracker',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-          colorSchemeSeed: blue, scaffoldBackgroundColor: pageColor),
+        colorScheme: scheme,
+        scaffoldBackgroundColor: pageColor,
+        cardTheme: CardThemeData(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0xFF26304D)),
+          ),
+        ),
+      ),
       home: const SplashScreen(),
     );
   }

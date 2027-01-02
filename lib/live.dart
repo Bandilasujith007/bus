@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -10,6 +11,7 @@ import 'stops.dart';
 final _bus = FirebaseFirestore.instance.collection('buses').doc('bus1');
 StreamSubscription<Position>? _updates;
 Timer? _beat;
+DocumentReference<Map<String, dynamic>>? _trip;
 
 Future<void> _send(Position p) => _bus.set({
       'lat': p.latitude,
@@ -33,9 +35,28 @@ Future<String?> startSharing() async {
     var last = await Geolocator.getCurrentPosition();
     await _send(last);
 
+    _trip = FirebaseFirestore.instance.collection('trips').doc();
+    _trip!.set({
+      'driverId': FirebaseAuth.instance.currentUser!.uid,
+      'startedAt': FieldValue.serverTimestamp(),
+    }).catchError((_) {});
+
     await _updates?.cancel();
     _updates = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(distanceFilter: 10),
+      locationSettings:
+          !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+              // Foreground service keeps GPS running with the screen off
+              ? AndroidSettings(
+                  distanceFilter: 10,
+                  foregroundNotificationConfig:
+                      const ForegroundNotificationConfig(
+                    notificationTitle: 'Bus trip running',
+                    notificationText: 'Sharing the bus location',
+                    enableWakeLock: true,
+                    setOngoing: true,
+                  ),
+                )
+              : const LocationSettings(distanceFilter: 10),
     ).listen((p) {
       last = p;
       _send(p).catchError((_) {});
@@ -60,6 +81,8 @@ Future<String?> startSharing() async {
 Future<void> stopSharing() async {
   _beat?.cancel();
   _beat = null;
+  _trip?.update({'endedAt': FieldValue.serverTimestamp()}).catchError((_) {});
+  _trip = null;
   await _updates?.cancel();
   _updates = null;
   try {

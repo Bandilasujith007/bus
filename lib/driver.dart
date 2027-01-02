@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
+import 'trips.dart';
 import 'live.dart';
 import 'stops.dart';
 
@@ -480,7 +481,7 @@ class _DriverScreenState extends State<DriverScreen> {
               tile(
                 Icons.directions_bus,
                 'College Bus',
-                'Bus assignment needs to be connected',
+                'Assigned bus',
                 trailing: statusChip(
                   active ? 'On trip' : 'Ready',
                   active ? green : muted,
@@ -708,40 +709,9 @@ class _DriverScreenState extends State<DriverScreen> {
   // ==========================================================
 
   Widget history() {
-    return page(
-      'Trip history',
-      'Your previous journeys',
-      [
-        card(
-          const Column(
-            children: [
-              Icon(
-                Icons.history,
-                size: 42,
-                color: muted,
-              ),
-              SizedBox(height: 12),
-              Text(
-                'No trip records available',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-              SizedBox(height: 6),
-              Text(
-                'Completed trips will appear here after trip history is connected to Firebase.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: muted,
-                  fontSize: 12,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
+    return page('Trip history', 'Your previous journeys', [
+      TripList(driverId: FirebaseAuth.instance.currentUser!.uid),
+    ]);
   }
 }
 

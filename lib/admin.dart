@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth.dart';
+import 'trips.dart';
 import 'driver.dart';
 import 'manage.dart';
 import 'stops.dart';
@@ -168,31 +169,7 @@ class _AdminHomeState extends State<AdminHome> {
               ),
             ),
             const SizedBox(height: 10),
-            _adminCard(
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _adminTile(
-                    Icons.directions_bus_outlined,
-                    'College Bus',
-                    'Live tracking is not connected yet',
-                    trailing: _adminStatus(
-                      'Not connected',
-                      _adminMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Bus and route totals are currently sample values. '
-                    'Connect the bus collection to display live fleet data.',
-                    style: TextStyle(
-                      color: _adminMuted,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            const BusStatus(),
           ],
         );
       },
