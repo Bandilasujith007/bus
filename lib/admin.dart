@@ -1,3 +1,4 @@
+import 'cards.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,9 +11,9 @@ import 'stops.dart';
 // Admin-specific design tokens and helpers.
 // Private names prevent conflicts with helpers in other files.
 const Color _adminGreen = Color(0xFF16A34A);
-const Color _adminMuted = Color(0xFF71717A);
-const Color _adminBorder = Color(0xFFE4E4E7);
-const Color _adminSoft = Color(0xFFEFF6FF);
+const Color _adminMuted = Color(0xFFB6C2E2);
+const Color _adminBorder = Color(0x33FFFFFF);
+const Color _adminSoft = Color(0x333B82F6);
 
 class AdminHome extends StatefulWidget {
   const AdminHome({super.key});
@@ -43,7 +44,7 @@ class _AdminHomeState extends State<AdminHome> {
                 MaterialPageRoute(
                   builder: (_) => Scaffold(
                     appBar: AppBar(title: const Text('Profile')),
-                    body: const ProfileView(account: 'Admin'),
+                    body: const ProfilePage(account: 'Admin'),
                   ),
                 ),
               );
@@ -68,7 +69,7 @@ class _AdminHomeState extends State<AdminHome> {
         ],
       ),
       bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Color(0x1AFFFFFF),
         indicatorColor: _adminSoft,
         selectedIndex: tab,
         onDestinationSelected: (index) {
@@ -294,7 +295,7 @@ class _PeopleListState extends State<PeopleList> {
                 hintText: 'Search name or ID',
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: Color(0x1AFFFFFF),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 14,
@@ -337,17 +338,7 @@ class _PeopleListState extends State<PeopleList> {
   }
 
   Widget _adminPersonCard(Map<String, dynamic> data) {
-    final name = (data['name'] ?? 'No name').toString();
-    final collegeId = (data['collegeId'] ?? 'No ID').toString();
-    final phone = (data['phone'] ?? 'No phone number').toString();
-
-    return _adminCard(
-      _adminTile(
-        Icons.person_outline,
-        name,
-        '$collegeId · $phone',
-      ),
-    );
+    return PersonCard(data: data, role: widget.role);
   }
 }
 
@@ -392,7 +383,7 @@ Widget _adminCard(Widget child) {
     padding: const EdgeInsets.all(16),
     margin: const EdgeInsets.only(bottom: 10),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: Color(0x1AFFFFFF),
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: _adminBorder),
     ),

@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,10 +7,10 @@ import 'driver.dart';
 import 'student.dart';
 
 const blue = Color(0xFF2563EB);
-const pageColor = Color(0xFFFAFAFA);
-const primaryText = Color(0xFF09090B);
-const secondaryText = Color(0xFF71717A);
-const borderColor = Color(0xFFE4E4E7);
+const pageColor = Color(0x00000000);
+const primaryText = Color(0xFFE6ECFF);
+const secondaryText = Color(0xFFB6C2E2);
+const borderColor = Color(0x33FFFFFF);
 
 // --------------------------------------------------
 // AUTHENTICATION LAYOUT
@@ -74,7 +73,7 @@ class AuthLayout extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Color(0x1AFFFFFF),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: borderColor),
                     ),
@@ -136,7 +135,7 @@ Widget field(
         prefixIcon: Icon(icon, color: secondaryText),
         suffixIcon: suffixIcon,
         filled: true,
-        fillColor: const Color(0xFFFAFAFA),
+        fillColor: const Color(0x00000000),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 16,
@@ -280,7 +279,7 @@ void showError(BuildContext context, String message) {
     SnackBar(
       content: Text(message),
       behavior: SnackBarBehavior.floating,
-      backgroundColor: const Color(0xFF27272A),
+      backgroundColor: const Color(0xFF1E293B),
     ),
   );
 }

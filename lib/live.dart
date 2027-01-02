@@ -32,7 +32,17 @@ Future<String?> startSharing() async {
         permission == LocationPermission.deniedForever) {
       return 'Allow location access';
     }
-    var last = await Geolocator.getCurrentPosition();
+        // Use a recent saved location if there is one (not available on web)
+    var quick = kIsWeb ? null : await Geolocator.getLastKnownPosition();
+    if (quick != null &&
+        DateTime.now().difference(quick.timestamp).inMinutes >= 2) {
+      quick = null; // too old to show
+    }
+    var last = quick ??
+        await Geolocator.getCurrentPosition(
+          locationSettings:
+              const LocationSettings(accuracy: LocationAccuracy.medium),
+        );
     await _send(last);
 
     _trip = FirebaseFirestore.instance.collection('trips').doc();
@@ -148,7 +158,7 @@ class ArrivalCard extends StatelessWidget {
             }
           }
           return Card(
-            color: near ? Colors.amber.shade100 : null,
+            color: near ? const Color(0x66F59E0B) : null,
             child: ListTile(
               leading: const Icon(Icons.directions_bus),
               title: Text(title),

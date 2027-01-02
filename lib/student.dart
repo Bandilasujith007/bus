@@ -1,3 +1,4 @@
+import 'route.dart';
 import 'dart:ui' show FontFeature;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -17,11 +18,11 @@ import 'stops.dart';
 
 const Color _blue = Color(0xFF2563EB);
 const Color _yellow = Color(0xFFFFC107);
-const Color _softBlue = Color(0xFFEFF6FF);
-const Color _line = Color(0xFFE4E4E7);
-const Color _page = Color(0xFFFAFAFA);
-const Color _primaryText = Color(0xFF09090B);
-const Color _secondaryText = Color(0xFF71717A);
+const Color _softBlue = Color(0x333B82F6);
+const Color _line = Color(0x33FFFFFF);
+const Color _page = Color(0x00000000);
+const Color _primaryText = Color(0xFFE6ECFF);
+const Color _secondaryText = Color(0xFFB6C2E2);
 
 const List<FontFeature> _figures = [
   FontFeature.tabularFigures(),
@@ -33,7 +34,7 @@ const List<FontFeature> _figures = [
 
 Widget _card(
   Widget child, {
-  Color color = Colors.white,
+  Color color = const Color(0x1AFFFFFF),
   EdgeInsetsGeometry padding = const EdgeInsets.all(16),
 }) {
   return Container(
@@ -281,7 +282,7 @@ class _StudentHomeState extends State<StudentHome> {
             ],
           ),
           bottomNavigationBar: NavigationBar(
-            backgroundColor: Colors.white,
+            backgroundColor: Color(0x1AFFFFFF),
             indicatorColor: _softBlue,
             selectedIndex: _tab,
             onDestinationSelected: (index) {
@@ -616,6 +617,8 @@ class _StudentHomeState extends State<StudentHome> {
             style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
         Text('Recent bus trips'),
         SizedBox(height: 16),
+        BusStatus(),
+        SizedBox(height: 16),
         TripList(),
       ]),
     );
@@ -728,7 +731,7 @@ class _StudentHomeState extends State<StudentHome> {
             icon: Icons.logout,
             title: 'Log out',
             foreground: const Color(0xFFDC2626),
-            background: const Color(0xFFFEF2F2),
+            background: const Color(0xFF3A1620),
             onPressed: _logout,
           ),
 
@@ -1016,7 +1019,7 @@ class LiveTracking extends StatelessWidget {
           'Bus route',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: Color(0x1AFFFFFF),
         foregroundColor: _primaryText,
         elevation: 0,
       ),
@@ -1037,35 +1040,10 @@ class LiveTracking extends StatelessWidget {
                             'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                         userAgentPackageName:
                             'com.ysrafu.bustracking',
+                        tileBuilder: darkModeTileBuilder,
                       ),
 
-                      if (points.length > 1)
-                        PolylineLayer(
-                          polylines: [
-                            Polyline(
-                              points: points,
-                              strokeWidth: 4,
-                              color: _blue,
-                            ),
-                          ],
-                        ),
-
-                      MarkerLayer(
-                        markers: [
-                          for (int i = 0; i < points.length; i++)
-                            Marker(
-                              point: points[i],
-                              width: 42,
-                              height: 42,
-                              child: const Icon(
-                                Icons.location_on,
-                                color: _blue,
-                                size: 34,
-                              ),
-                            ),
-                        ],
-                      ),
-
+                      routeLayers(),
                       liveBusLayer(),
 
                 const SimpleAttributionWidget(

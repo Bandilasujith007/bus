@@ -1,3 +1,5 @@
+import 'route.dart';
+import 'cards.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -15,9 +17,9 @@ import 'stops.dart';
 
 const green = Color(0xFF16A34A);
 const red = Color(0xFFDC2626);
-const redSoft = Color(0xFFFEF0F0);
-const muted = Color(0xFF64748B);
-const driverCardBorder = Color(0xFFE4E4E7);
+const redSoft = Color(0xFF3A1620);
+const muted = Color(0xFF93A0C0);
+const driverCardBorder = Color(0xFF26304D);
 
 // ============================================================
 // SHARED WIDGETS
@@ -27,7 +29,7 @@ const driverCardBorder = Color(0xFFE4E4E7);
 Widget iconTile(
   IconData icon, {
   Color color = blue,
-  Color soft = const Color(0xFFEFF6FF),
+  Color soft = const Color(0xFF16264A),
 }) {
   return Container(
     padding: const EdgeInsets.all(10),
@@ -86,7 +88,7 @@ Widget tile(
 
 Widget card(
   Widget child, {
-  Color color = Colors.white,
+  Color color = const Color(0xFF151C33),
 }) {
   return Container(
     margin: const EdgeInsets.only(bottom: 12),
@@ -428,13 +430,13 @@ class _DriverScreenState extends State<DriverScreen> {
           dashboard(),
           activeTrip(),
           history(),
-          const ProfileView(account: 'Driver'),
+          const ProfilePage(account: 'Driver'),
         ],
       ),
 
       bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFEFF6FF),
+        backgroundColor: Color(0xFF151C33),
+        indicatorColor: const Color(0xFF16264A),
         selectedIndex: tab,
         onDestinationSelected: (index) {
           setState(() => tab = index);
@@ -621,6 +623,7 @@ class _DriverScreenState extends State<DriverScreen> {
       'Active trip',
       'College Bus',
       [
+      const TripMap(),
         card(
           Column(
             children: [
